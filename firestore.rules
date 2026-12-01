@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+ function teacher(){return request.auth!=null && request.auth.uid=='REPLACE_WITH_TEACHER_UID';}
+ function student(){return request.auth!=null && request.auth.token.firebase.sign_in_provider=='anonymous';}
+ function valid(id){let d=request.resource.data;return d.keys().hasAll(['attemptId','uid','testId','name','group','score','durationSec','away','completedAt'])&&d.keys().hasOnly(['attemptId','uid','testId','name','group','score','durationSec','away','completedAt'])&&d.uid==request.auth.uid&&d.attemptId==id&&id.matches('^[a-f0-9-]{36}$')&&d.testId in ['121-1','121-2','121-3','121-4','122-1','122-2']&&d.name is string&&d.name.size()>=2&&d.name.size()<=100&&d.group is string&&d.group.size()>=1&&d.group.size()<=40&&d.score is int&&d.score>=0&&d.score<=30&&d.durationSec is int&&d.durationSec>=0&&d.durationSec<=604800&&d.away is int&&d.away>=0&&d.away<=100000&&d.completedAt==request.time;}
+ match /results/{id}{allow create: if student()&&valid(id);allow get: if teacher()||(student()&&resource.data.uid==request.auth.uid);allow list: if teacher();allow update: if false;allow delete: if teacher();}
+ }
+}
