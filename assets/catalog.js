@@ -40,6 +40,16 @@ export const tests=[
     "questionCount": 30
   },
   {
+    "id": "121-t1",
+    "topic": "1.2.1",
+    "kind": "theory",
+    "lesson": 1,
+    "title": "Цель веб-публикации, целевая аудитория, контент-план и подготовка текста",
+    "url": "theory1.html",
+    "maxScore": 100,
+    "questionCount": 18
+  },
+  {
     "id": "121-t2",
     "topic": "1.2.1",
     "kind": "theory",
