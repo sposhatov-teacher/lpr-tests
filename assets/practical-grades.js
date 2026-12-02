@@ -40,7 +40,7 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe}){
       const tr=document.createElement('tr');
       const values=[latest.name,latest.group,titles.get(latest.testId)||latest.testId,rows.length,attempt?`${attempt.score} / 30`:'—',grade?`${grade.practicalScore} / 70`:'Не оценено',total===null?'—':`${total} / 100`];
       values.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v);if(i>=4)td.className='num';if(i===6&&total!==null)td.classList.add('grade-total');tr.append(td)});
-      const td=document.createElement('td'),btn=document.createElement('button');btn.type='button';btn.className='grade-action';btn.textContent=grade?'Изменить':'Оценить';btn.disabled=!ready;btn.onclick=()=>open(key);td.append(btn);tr.append(td);tbody.append(tr);
+      const td=document.createElement('td'),btn=document.createElement('button');btn.type='button';btn.className='grade-action';btn.textContent=grade?'Действия':'Оценить';btn.disabled=!ready;btn.onclick=()=>open(key);td.append(btn);tr.append(td);tbody.append(tr);
     }
     $('gradeCount').textContent=`Оценено: ${count} из ${groups.size}`;
     $('gradeEmpty').hidden=groups.size>0;
@@ -49,7 +49,7 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe}){
   function open(key){
     const rows=groups.get(key);if(!ready||!rows?.length)return;
     const grade=grades.get(keyId(key)),latest=rows[0];
-    editing={key,rows,session};writing=false;
+    editing={key,rows,session,grade};writing=false;$('gradeRemove').hidden=!grade;$('gradeRemove').disabled=false;
     $('gradeStudent').textContent=`${latest.name} · ${latest.group}`;
     $('gradeTest').textContent=titles.get(latest.testId)||latest.testId;
     const select=$('gradeAttempt');select.replaceChildren();
@@ -72,6 +72,27 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe}){
   $('gradeAttempt').addEventListener('change',preview);
   $('practicalScore').addEventListener('input',preview);
   $('gradeCancel').onclick=()=>{if(!writing)close()};
+  $('gradeRemove').onclick=async()=>{
+    if(!editing?.grade||!ready||writing||!confirm('Удалить практическую оценку? Результаты всех тестов останутся. Итоговая оценка будет снята.'))return;
+    const api=getApi(),current=editing;
+    writing=true;$('gradeCancel').disabled=true;$('gradeRemove').disabled=true;preview();$('gradeMessage').textContent='Удаление на сервере…';
+    try{
+      await api.db.runTransaction(api.d,async tx=>{
+        const ref=api.db.doc(api.d,'practicalGrades',keyId(current.key)),snap=await tx.get(ref);
+        if(!snap.exists())throw Error('Оценка уже удалена. Откройте запись заново.');
+        const actual=snap.data(),previous=current.grade;
+        if(actual.updatedAt?.seconds!==previous.updatedAt?.seconds||actual.updatedAt?.nanoseconds!==previous.updatedAt?.nanoseconds)throw Error('Оценка уже изменена. Откройте запись заново.');
+        tx.delete(ref);
+      });
+      if(current.session!==session||editing!==current)return;
+      status('Практическая оценка удалена. Тесты сохранены.');close();
+    }catch(err){
+      if(current.session!==session||editing!==current)return;
+      $('gradeMessage').textContent=err.code==='permission-denied'?'Нет разрешения на удаление. Обновите правила Firestore.':err.message||'Не удалось удалить оценку.';
+    }finally{
+      if(current.session===session){writing=false;$('gradeCancel').disabled=false;$('gradeRemove').disabled=false;if(editing===current)preview()}
+    }
+  };
   dialog.addEventListener('cancel',e=>{if(writing)e.preventDefault();else editing=null});
   form.onsubmit=async e=>{
     e.preventDefault();if(!editing||!ready||writing)return;
@@ -81,7 +102,7 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe}){
     const comment=$('gradeComment').value.trim();
     if(comment.length>500)return;
     const data={name:attempt.name,group:attempt.group,testId:attempt.testId,selectedAttemptId:attempt.attemptId,practicalScore,comment,updatedAt:api.db.serverTimestamp()};
-    writing=true;$('gradeCancel').disabled=true;preview();$('gradeMessage').textContent='Сохранение на сервере…';
+    writing=true;$('gradeCancel').disabled=true;$('gradeRemove').disabled=true;preview();$('gradeMessage').textContent='Сохранение на сервере…';
     try{
       await api.db.setDoc(api.db.doc(api.d,'practicalGrades',keyId(current.key)),data);
       if(current.session!==session||editing!==current)return;
@@ -90,7 +111,7 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe}){
       if(current.session!==session||editing!==current)return;
       $('gradeMessage').textContent=err.code==='permission-denied'?'Нет разрешения на запись. Проверьте правила Firebase.':'Не удалось сохранить. Проверьте подключение и повторите.';
     }finally{
-      if(current.session===session){writing=false;$('gradeCancel').disabled=false;if(editing===current)preview()}
+      if(current.session===session){writing=false;$('gradeCancel').disabled=false;$('gradeRemove').disabled=false;if(editing===current)preview()}
     }
   };
   $('gradeExport').onclick=()=>{
