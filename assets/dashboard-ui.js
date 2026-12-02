@@ -44,13 +44,13 @@ export function renderAnalytics(rows,tests){
  for(const t of tests){
   const val=values.get(t.id),avg=val?val.sum/val.count:0;
   const row=document.createElement('div');row.className='analytics-bar-row';
-  const label=document.createElement('span');label.textContent=t.topic+' · ЛПР '+t.lpr;label.title=t.title;
+  const label=document.createElement('span');label.textContent=t.topic+' · '+(t.kind==='theory'?'Теория '+t.lesson:'ЛПР '+t.lpr);label.title=t.title;
   const track=document.createElement('div');track.className='analytics-track';
-  const fill=document.createElement('div');fill.className='analytics-fill';fill.style.width=(Math.max(0,Math.min(30,avg))/30*100)+'%';track.append(fill);
-  const value=document.createElement('strong');value.textContent=val?avg.toFixed(1).replace('.',','):'—';
+  const fill=document.createElement('div');fill.className='analytics-fill';fill.style.width=(Math.max(0,Math.min(t.maxScore??30,avg))/(t.maxScore??30)*100)+'%';track.append(fill);
+  const value=document.createElement('strong');value.textContent=val?avg.toFixed(1).replace('.',',')+'/'+(t.maxScore??30):'—';
   row.append(label,track,value);root.append(row);
  }
- $('analyticsNote').textContent=rows.length?'Средний балл по завершённым попыткам · максимум 30':'Нет данных по выбранным фильтрам';
+ $('analyticsNote').textContent=rows.length?'Средний балл по завершённым попыткам · шкала каждого теста':'Нет данных по выбранным фильтрам';
 }
 export function renderGradeAnalytics(count,total){
  const $=id=>document.getElementById(id),pct=total?Math.round(count/total*100):0;
