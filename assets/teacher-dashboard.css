@@ -108,3 +108,30 @@ body.dashboard.authenticated{display:grid;grid-template-columns:208px minmax(0,1
  .dashboard .stats-row .kpi strong{font-size:20px}
  .dashboard .pager-controls{flex-wrap:wrap}
 }
+
+.dashboard #gradeDialog{width:min(780px,calc(100% - 24px));padding:20px}
+.rubric-summary{position:sticky;top:-20px;z-index:2;background:#f6faff;border:1px solid #d5e4f4;border-radius:10px;padding:12px;margin:12px 0;box-shadow:0 3px 8px #203c5c10}
+.rubric-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rubric-totals div{background:white;border:1px solid #dce5ef;border-radius:8px;padding:9px 12px}
+.rubric-totals span{display:block;font-size:11px;color:#63778c}
+.rubric-totals strong{display:block;font-size:clamp(17px,2.4vw,25px);color:#2865bc;white-space:nowrap}
+.rubric-totals div:last-child strong{color:#176838}
+.rubric-track{height:6px;background:#e0eaf5;border-radius:5px;overflow:hidden;margin:10px 0 3px}
+#rubricProgress{height:100%;width:0;background:#31a88c;transition:width .15s}
+.rubric-warning{padding:10px;background:#fff4da;color:#795722;border-radius:7px}
+.rubric-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rubric-heading h3{font-size:15px;margin:4px 0}
+.rubric-group{border:1px solid #dce5ef;border-radius:8px;overflow:hidden;margin:8px 0}
+.rubric-group summary{cursor:pointer;padding:10px 12px;background:#edf3fa;color:#20364e;font-weight:650;display:flex;gap:8px;align-items:center;list-style:none}
+.rubric-group summary::-webkit-details-marker{display:none}
+.rubric-group summary:before{content:'▸';color:#2865bc}
+.rubric-group[open] summary:before{content:'▾'}
+.rubric-group summary span{flex:1}
+.rubric-group summary strong{white-space:nowrap;color:#2865bc;font-variant-numeric:tabular-nums}
+.rubric-group-body{padding:8px 12px}
+.dashboard .rubric-item{display:grid;grid-template-columns:20px minmax(0,1fr) 30px;align-items:start;gap:9px;padding:9px 0;border-top:1px solid #e3eaf2;font-size:13px;font-weight:400;color:#20364e;cursor:pointer}
+.dashboard .rubric-item input[type=checkbox]{width:18px;min-height:18px;height:18px;margin:1px 0;padding:0;accent-color:#2865bc}
+.rubric-item strong{color:#2865bc;text-align:right}
+.rubric-item:has(input:checked){color:#176838}
+.rubric-toggle{margin:0 0 6px}
+@media(max-width:600px){.dashboard #gradeDialog{padding:12px}.rubric-summary{top:-12px;padding:8px}.rubric-totals div{padding:6px}.rubric-totals span{font-size:10px}.rubric-totals strong{font-size:16px}.rubric-group-body{padding:6px 8px}}
