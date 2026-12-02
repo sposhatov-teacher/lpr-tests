@@ -1,4 +1,4 @@
-import {maxScoreFor,isTheory} from './catalog.js?v=2';
+import {maxScoreFor,isTheory} from './catalog.js?v=3';
 export function setupAttemptActions({api:getApi,normalize,titles,dateText,onNotice}){
  const $=id=>document.getElementById(id), dialog=$('attemptDialog'),form=$('attemptEditForm');
  const keyId=r=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([normalize(r.group),normalize(r.name),r.testId])))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
