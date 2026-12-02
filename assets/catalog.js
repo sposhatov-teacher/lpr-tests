@@ -4,27 +4,52 @@ export const tests=[
     "topic": "1.2.1",
     "lpr": 1,
     "title": "Создание и наполнение учебного сайта",
-    "url": "tests/121-1.html"
+    "url": "tests/121-1.html",
+    "kind": "lpr",
+    "maxScore": 30,
+    "questionCount": 30
   },
   {
     "id": "121-2",
     "topic": "1.2.1",
     "lpr": 2,
     "title": "Расширенное форматирование материалов и гиперссылки",
-    "url": "tests/121-2.html"
+    "url": "tests/121-2.html",
+    "kind": "lpr",
+    "maxScore": 30,
+    "questionCount": 30
   },
   {
     "id": "121-3",
     "topic": "1.2.1",
     "lpr": 3,
     "title": "Новостные публикации, блог категории и многостраничные материалы",
-    "url": "tests/121-3.html"
+    "url": "tests/121-3.html",
+    "kind": "lpr",
+    "maxScore": 30,
+    "questionCount": 30
   },
   {
     "id": "121-4",
     "topic": "1.2.1",
     "lpr": 4,
     "title": "Теги, дополнительные поля и динамические модули сайта",
-    "url": "tests/121-4.html"
+    "url": "tests/121-4.html",
+    "kind": "lpr",
+    "maxScore": 30,
+    "questionCount": 30
+  },
+  {
+    "id": "121-t2",
+    "topic": "1.2.1",
+    "kind": "theory",
+    "lesson": 2,
+    "title": "Структура веб-материала, единый стиль и проверка перед публикацией",
+    "url": "theory2.html",
+    "maxScore": 100,
+    "questionCount": 18
   }
 ];
+export const testLabel=t=>t.topic+' · '+(t.kind==='theory'?'Теория №'+t.lesson:'ЛПР №'+t.lpr)+' — '+t.title;
+export const maxScoreFor=id=>tests.find(t=>t.id===id)?.maxScore??30;
+export const isTheory=id=>tests.some(t=>t.id===id&&t.kind==='theory');
