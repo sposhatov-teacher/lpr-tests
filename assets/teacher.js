@@ -1,8 +1,8 @@
 import {connect} from './firebase.js';
-import {tests,testLabel,maxScoreFor,isTheory} from './catalog.js?v=2';
+import {tests,testLabel,maxScoreFor,isTheory} from './catalog.js?v=3';
 import {setupGradebook} from './practical-grades.js?v=6';
 import {createPager,setupNavigation,renderAnalytics,renderGradeAnalytics} from './dashboard-ui.js?v=2';
-import {setupAttemptActions} from './attempt-actions.js?v=2';
+import {setupAttemptActions} from './attempt-actions.js?v=3';
 const $=id=>document.getElementById(id), msg=s=>$('notice').textContent=s;
 let api, stop, records=[], filtered=[], attemptsByRecord=new Map();
 const titles=new Map(tests.map(x=>[x.id,testLabel(x)]));
