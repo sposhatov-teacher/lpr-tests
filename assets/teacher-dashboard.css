@@ -135,3 +135,11 @@ body.dashboard.authenticated{display:grid;grid-template-columns:208px minmax(0,1
 .rubric-item:has(input:checked){color:#176838}
 .rubric-toggle{margin:0 0 6px}
 @media(max-width:600px){.dashboard #gradeDialog{padding:12px}.rubric-summary{top:-12px;padding:8px}.rubric-totals div{padding:6px}.rubric-totals span{font-size:10px}.rubric-totals strong{font-size:16px}.rubric-group-body{padding:6px 8px}}
+
+/* Compact assessment: all criteria always visible in a single list. */
+.dashboard #gradeDialog{width:min(860px,calc(100% - 24px))}
+#rubricCriteria{border:1px solid #dce5ef;border-radius:8px;padding:2px 12px;background:#fff;margin:8px 0 14px}
+#rubricCriteria .rubric-item{padding:7px 0;grid-template-columns:20px minmax(0,1fr) 36px;gap:9px;line-height:1.35}
+#rubricCriteria .rubric-item:first-child{border-top:0}
+#rubricCriteria .rubric-item:has(input:checked){background:#f1faf5}
+@media(max-width:600px){#rubricCriteria{padding:2px 8px}#rubricCriteria .rubric-item{font-size:12px;padding:8px 0}}
