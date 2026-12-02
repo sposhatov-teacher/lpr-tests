@@ -36,34 +36,44 @@ service cloud.firestore {
       allow delete: if teacher();
     }
     function rubric1211(s, score) {
-      return s.hasOnly(['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c16','c17','c18','c19','c20','c21','c22','c23','c24','c25','c26','c27','c28','c29','c30','c31','c32','c33','c34','c35','c36','c37','c38','c39','c40','c41','c42','c43','c44','c45','c46','c47','c48','c49','c50','c51','c52','c53','c54','c55','c56','c57','c58','c59','c60','c61','c62','c63','c64','c65','c66','c67','c68'])
-        && score == (s.intersection(['c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c16','c17','c18','c19','c20','c21','c22','c23','c24','c25','c26','c27','c28','c29','c30','c31','c32','c33','c34','c35','c36','c37','c38','c39','c40','c41','c42','c43','c44','c45','c46','c47','c48','c49','c50','c51','c52','c53','c54','c55','c56','c57','c58','c59','c60','c61','c62','c63','c64','c65','c66','c67','c68'].toSet()).size()
-          + s.intersection(['c01','c02'].toSet()).size() * 2);
+      return s.hasOnly(['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14'])
+        && score == (s.intersection(['c08','c11','c12'].toSet()).size() * 2
+          + s.intersection(['c03','c06'].toSet()).size() * 3
+          + s.intersection(['c01','c02','c13','c14'].toSet()).size() * 4
+          + s.intersection(['c09','c10'].toSet()).size() * 6
+          + s.intersection(['c07'].toSet()).size() * 8
+          + s.intersection(['c04','c05'].toSet()).size() * 11);
     }
     function rubric1212(s, score) {
-      return s.hasOnly(['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c16','c17','c18','c19','c20','c21','c22','c23','c24','c25','c26','c27','c28','c29','c30','c31','c32','c33','c34','c35','c36','c37','c38','c39','c40','c41','c42','c43'])
-        && score == (s.intersection(['c02','c05','c08','c20','c21','c22','c23','c24','c25','c26','c27','c28','c36','c37','c38','c39','c40','c41','c42','c43'].toSet()).size()
-          + s.intersection(['c01','c03','c04','c09','c12','c13','c14','c15','c16','c17','c18','c19','c29','c30','c31','c32','c33','c34','c35'].toSet()).size() * 2
-          + s.intersection(['c06','c07','c10','c11'].toSet()).size() * 3);
+      return s.hasOnly(['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15'])
+        && score == (s.intersection(['c07','c09','c13'].toSet()).size() * 2
+          + s.intersection(['c01','c04','c11'].toSet()).size() * 3
+          + s.intersection(['c06'].toSet()).size() * 4
+          + s.intersection(['c02'].toSet()).size() * 5
+          + s.intersection(['c03','c05','c10','c12','c14'].toSet()).size() * 6
+          + s.intersection(['c08','c15'].toSet()).size() * 8);
     }
     function rubric1213(s, score) {
-      return s.hasOnly(['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c16','c17','c18','c19','c20','c21','c22','c23','c24','c25','c26','c27','c28','c29','c30','c31','c32','c33','c34','c35','c36','c37','c38'])
-        && score == (s.intersection(['c02','c12','c13','c14','c15','c26','c31','c32','c33','c34','c35','c36','c37','c38'].toSet()).size()
-          + s.intersection(['c01','c03','c04','c06','c07','c08','c10','c11','c16','c18','c19','c20','c22','c23','c24','c28','c30'].toSet()).size() * 2
-          + s.intersection(['c05','c09','c17','c21','c25','c29'].toSet()).size() * 3
-          + s.intersection(['c27'].toSet()).size() * 4);
+      return s.hasOnly(['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14'])
+        && score == (s.intersection(['c01'].toSet()).size() * 3
+          + s.intersection(['c02','c04','c10','c11'].toSet()).size() * 4
+          + s.intersection(['c03','c05','c07','c09','c13'].toSet()).size() * 5
+          + s.intersection(['c06','c08','c12'].toSet()).size() * 6
+          + s.intersection(['c14'].toSet()).size() * 8);
     }
     function rubric1214(s, score) {
-      return s.hasOnly(['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c16','c17','c18','c19','c20','c21','c22','c23','c24','c25','c26','c27','c28','c29','c30','c31','c32','c33','c34','c35','c36','c37','c38','c39'])
-        && score == (s.intersection(['c02','c06','c09','c10','c11','c12','c19','c20','c21','c32','c33','c34','c35','c36','c37','c38','c39'].toSet()).size()
-          + s.intersection(['c01','c03','c04','c05','c07','c08','c13','c15','c22','c24','c25','c27','c28','c29','c30','c31'].toSet()).size() * 2
-          + s.intersection(['c16','c18','c26'].toSet()).size() * 3
-          + s.intersection(['c14','c17','c23'].toSet()).size() * 4);
+      return s.hasOnly(['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14'])
+        && score == (s.intersection(['c01'].toSet()).size() * 3
+          + s.intersection(['c03','c05','c09','c10','c12','c13'].toSet()).size() * 4
+          + s.intersection(['c06','c08','c11'].toSet()).size() * 5
+          + s.intersection(['c04'].toSet()).size() * 6
+          + s.intersection(['c02','c07'].toSet()).size() * 7
+          + s.intersection(['c14'].toSet()).size() * 8);
     }
     function validRubric(d) {
       let s = d.checkedCriteria.toSet();
-      return d.rubricVersion is int && d.rubricVersion == 1
-        && d.checkedCriteria is list && d.checkedCriteria.size() <= 68
+      return d.rubricVersion is int && d.rubricVersion == 2
+        && d.checkedCriteria is list && d.checkedCriteria.size() <= 15
         && s.size() == d.checkedCriteria.size()
         && ((d.testId == '121-1' && rubric1211(s, d.practicalScore))
           || (d.testId == '121-2' && rubric1212(s, d.practicalScore))
