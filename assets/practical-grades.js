@@ -1,3 +1,4 @@
+import {createRubricEditor} from './rubric-editor.js?v=1';
 import {createPager} from './dashboard-ui.js?v=1';
 function groupAttempts(records,visible,normalize){
   const key=r=>JSON.stringify([normalize(r.group),normalize(r.name),r.testId]);
@@ -15,6 +16,7 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe,onSum
   let grades=new Map(),groups=new Map(),unsubscribe=null,ready=false,session=0,editing=null,writing=false,all=[],visible=[];
   const dialog=$('gradeDialog'),form=$('gradeForm');
   const pager=createPager('gradePager',()=>render(all,visible));
+  const rubricEditor=createRubricEditor({onChange:preview});
   function status(s){$('gradeStatus').textContent=s;}
   function close(){editing=null;writing=false;if(dialog.open)dialog.close()}
   function stop(){pager.reset();session++;if(unsubscribe)unsubscribe();unsubscribe=null;grades.clear();groups.clear();all=[];visible=[];ready=false;close();render([],[]);status('Ожидание подключения к журналу оценок…')}
@@ -55,13 +57,13 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe,onSum
   function open(key){
     const rows=groups.get(key);if(!ready||!rows?.length)return;
     const grade=grades.get(keyId(key)),latest=rows[0];
-    editing={key,rows,session,grade};writing=false;$('gradeRemove').hidden=!grade;$('gradeRemove').disabled=false;
+    editing={key,rows,session,grade};writing=false;$('gradeAttempt').disabled=false;$('gradeComment').disabled=false;$('gradeRemove').hidden=!grade;$('gradeRemove').disabled=false;
     $('gradeStudent').textContent=`${latest.name} · ${latest.group}`;
     $('gradeTest').textContent=titles.get(latest.testId)||latest.testId;
     const select=$('gradeAttempt');select.replaceChildren();
     rows.forEach((r,i)=>{const opt=document.createElement('option');opt.value=r.attemptId;opt.textContent=`Попытка ${rows.length-i} из ${rows.length} — ${r.score}/30 · ${dateText(r)}`;select.append(opt)});
     select.value=chosen(rows,grade)?.attemptId||latest.attemptId;
-    $('practicalScore').value=grade?.practicalScore??'';
+    rubricEditor.load(latest.testId,grade);rubricEditor.lock(false);
     $('gradeComment').value=grade?.comment??'';
     $('gradeSave').disabled=false;$('gradeCancel').disabled=false;
     $('gradeMessage').textContent=grade&&!chosen(rows,grade)?'Ранее выбранная попытка отсутствует. Выберите результат теста заново.':'';
@@ -69,14 +71,14 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe,onSum
   }
   function preview(){
     const attempt=editing?.rows.find(r=>r.attemptId===$('gradeAttempt').value);
-    const raw=$('practicalScore').value;
-    const score=raw.trim()===''?null:Number(raw);
+    const score=rubricEditor.available()?rubricEditor.score():null;
+    $('rubricTestScore').textContent=attempt?attempt.score+' / 30':'— / 30';
     const total=totalScore(attempt?.score,score);
     $('gradePreview').textContent=total===null?'— / 100':`${total} / 100`;
     $('gradeSave').disabled=writing||!ready||total===null;
   }
   $('gradeAttempt').addEventListener('change',preview);
-  $('practicalScore').addEventListener('input',preview);
+  
   $('gradeCancel').onclick=()=>{if(!writing)close()};
   $('gradeRemove').onclick=async()=>{
     if(!editing?.grade||!ready||writing||!confirm('Удалить практическую оценку? Результаты всех тестов останутся. Итоговая оценка будет снята.'))return;
@@ -96,36 +98,38 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe,onSum
       if(current.session!==session||editing!==current)return;
       $('gradeMessage').textContent=err.code==='permission-denied'?'Нет разрешения на удаление. Обновите правила Firestore.':err.message||'Не удалось удалить оценку.';
     }finally{
-      if(current.session===session){writing=false;$('gradeCancel').disabled=false;$('gradeRemove').disabled=false;if(editing===current)preview()}
+      if(current.session===session){writing=false;rubricEditor.lock(false);$('gradeAttempt').disabled=false;$('gradeComment').disabled=false;$('gradeCancel').disabled=false;$('gradeRemove').disabled=false;if(editing===current)preview()}
     }
   };
   dialog.addEventListener('cancel',e=>{if(writing)e.preventDefault();else editing=null});
   form.onsubmit=async e=>{
     e.preventDefault();if(!editing||!ready||writing)return;
     const api=getApi(),current=editing,attempt=current.rows.find(r=>r.attemptId===$('gradeAttempt').value);
-    const raw=$('practicalScore').value,practicalScore=raw.trim()===''?null:Number(raw);
-    if(totalScore(attempt?.score,practicalScore)===null){$('gradeMessage').textContent='Введите целое число от 0 до 70 и выберите попытку.';return}
+    const practicalScore=rubricEditor.available()?rubricEditor.score():null;
+    if(totalScore(attempt?.score,practicalScore)===null){$('gradeMessage').textContent='Выберите попытку и проверьте наличие чек-листа.';return}
+    if(rubricEditor.legacy()&&!confirm('Заменить прежнюю практическую оценку результатом по отмеченным критериям?'))return;
+    if(practicalScore===0&&!confirm('Сохранить 0 баллов за практику? Ни один критерий не отмечен.'))return;
     const comment=$('gradeComment').value.trim();
     if(comment.length>500)return;
-    const data={name:attempt.name,group:attempt.group,testId:attempt.testId,selectedAttemptId:attempt.attemptId,practicalScore,comment,updatedAt:api.db.serverTimestamp()};
-    writing=true;$('gradeCancel').disabled=true;$('gradeRemove').disabled=true;preview();$('gradeMessage').textContent='Сохранение на сервере…';
+    const data={name:attempt.name,group:attempt.group,testId:attempt.testId,selectedAttemptId:attempt.attemptId,practicalScore,comment,...rubricEditor.selection(),updatedAt:api.db.serverTimestamp()};
+    writing=true;rubricEditor.lock(true);$('gradeAttempt').disabled=true;$('gradeComment').disabled=true;$('gradeCancel').disabled=true;$('gradeRemove').disabled=true;preview();$('gradeMessage').textContent='Сохранение на сервере…';
     try{
       await api.db.setDoc(api.db.doc(api.d,'practicalGrades',keyId(current.key)),data);
       if(current.session!==session||editing!==current)return;
-      status('Практическая оценка сохранена на сервере.');close();
+      status('Практическая оценка и отмеченные критерии сохранены на сервере.');close();
     }catch(err){
       if(current.session!==session||editing!==current)return;
-      $('gradeMessage').textContent=err.code==='permission-denied'?'Нет разрешения на запись. Проверьте правила Firebase.':'Не удалось сохранить. Проверьте подключение и повторите.';
+      $('gradeMessage').textContent=err.code==='permission-denied'?'Нет разрешения на запись. Опубликуйте обновлённые правила Firebase для чек-листов.':'Не удалось сохранить. Проверьте подключение и повторите.';
     }finally{
-      if(current.session===session){writing=false;$('gradeCancel').disabled=false;$('gradeRemove').disabled=false;if(editing===current)preview()}
+      if(current.session===session){writing=false;rubricEditor.lock(false);$('gradeAttempt').disabled=false;$('gradeComment').disabled=false;$('gradeCancel').disabled=false;$('gradeRemove').disabled=false;if(editing===current)preview()}
     }
   };
   $('gradeExport').onclick=()=>{
     if(!ready)return;
-    const lines=[['ФИО','Группа','Тест','Завершённых попыток','Выбранная попытка (ID)','Тест / 30','Практика / 70','Итог / 100','Комментарий']];
+    const lines=[['ФИО','Группа','Тест','Завершённых попыток','Выбранная попытка (ID)','Тест / 30','Практика / 70','Итог / 100','Комментарий','Версия критериев','Отмеченные критерии (ID)']];
     for(const [key,rows] of groups){
       const grade=grades.get(keyId(key)),attempt=chosen(rows,grade),r=rows[0];
-      lines.push([r.name,r.group,titles.get(r.testId)||r.testId,rows.length,grade?.selectedAttemptId??'',attempt?.score??'',grade?.practicalScore??'',grade?totalScore(attempt?.score,grade.practicalScore)??'':'',grade?.comment??'']);
+      lines.push([r.name,r.group,titles.get(r.testId)||r.testId,rows.length,grade?.selectedAttemptId??'',attempt?.score??'',grade?.practicalScore??'',grade?totalScore(attempt?.score,grade.practicalScore)??'':'',grade?.comment??'',grade?.rubricVersion??'',Array.isArray(grade?.checkedCriteria)?grade.checkedCriteria.join(', '):'']);
     }
     const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(a=>a.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download='practical-grades.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
