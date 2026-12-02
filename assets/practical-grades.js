@@ -1,3 +1,4 @@
+import {createPager} from './dashboard-ui.js?v=1';
 function groupAttempts(records,visible,normalize){
   const key=r=>JSON.stringify([normalize(r.group),normalize(r.name),r.testId]);
   const wanted=new Set(visible.map(key)),groups=new Map();
@@ -8,14 +9,15 @@ function groupAttempts(records,visible,normalize){
 
 function totalScore(test,practical){return Number.isInteger(test)&&test>=0&&test<=30&&Number.isInteger(practical)&&practical>=0&&practical<=70?test+practical:null}
 
-export function setupGradebook({api: getApi,normalize,titles,dateText,safe}){
+export function setupGradebook({api: getApi,normalize,titles,dateText,safe,onSummary=()=>{}}){
   const $=id=>document.getElementById(id);
   const keyId=key=>btoa(String.fromCharCode(...new TextEncoder().encode(key))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
   let grades=new Map(),groups=new Map(),unsubscribe=null,ready=false,session=0,editing=null,writing=false,all=[],visible=[];
   const dialog=$('gradeDialog'),form=$('gradeForm');
+  const pager=createPager('gradePager',()=>render(all,visible));
   function status(s){$('gradeStatus').textContent=s;}
   function close(){editing=null;writing=false;if(dialog.open)dialog.close()}
-  function stop(){session++;if(unsubscribe)unsubscribe();unsubscribe=null;grades.clear();groups.clear();all=[];visible=[];ready=false;close();render([],[]);status('Ожидание подключения к журналу оценок…')}
+  function stop(){pager.reset();session++;if(unsubscribe)unsubscribe();unsubscribe=null;grades.clear();groups.clear();all=[];visible=[];ready=false;close();render([],[]);status('Ожидание подключения к журналу оценок…')}
   function start(api){
     const token=session;
     status('Подключение к журналу практических оценок…');
@@ -35,8 +37,11 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe}){
     const tbody=$('gradeRows');tbody.replaceChildren();
     let count=0;
     for(const [key,rows] of groups){
+      const grade=grades.get(keyId(key)),attempt=chosen(rows,grade);
+      if(grade&&totalScore(attempt?.score,grade.practicalScore)!==null)count++;
+    }
+    for(const [key,rows] of pager.slice([...groups])){
       const latest=rows[0],grade=grades.get(keyId(key)),attempt=chosen(rows,grade),total=grade?totalScore(attempt?.score,grade.practicalScore):null;
-      if(total!==null)count++;
       const tr=document.createElement('tr');
       const values=[latest.name,latest.group,titles.get(latest.testId)||latest.testId,rows.length,attempt?`${attempt.score} / 30`:'—',grade?`${grade.practicalScore} / 70`:'Не оценено',total===null?'—':`${total} / 100`];
       values.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v);if(i>=4)td.className='num';if(i===6&&total!==null)td.classList.add('grade-total');tr.append(td)});
@@ -45,6 +50,7 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe}){
     $('gradeCount').textContent=`Оценено: ${count} из ${groups.size}`;
     $('gradeEmpty').hidden=groups.size>0;
     $('gradeExport').disabled=!ready||groups.size===0;
+    onSummary(count,groups.size,ready);
   }
   function open(key){
     const rows=groups.get(key);if(!ready||!rows?.length)return;
@@ -124,5 +130,5 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe}){
     const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(a=>a.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download='practical-grades.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
-  return {start,stop,render};
+  return {start,stop,render,resetPage:()=>pager.reset()};
 }
