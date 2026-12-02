@@ -18,10 +18,10 @@ export function createRubricEditor({onChange}){
   onChange();
  }
  function load(testId,grade){
-  rubric=rubrics[testId]||null;selected=new Set();legacy=!!grade&&!Array.isArray(grade.checkedCriteria);
+  rubric=rubrics[testId]||null;selected=new Set();legacy=!!grade&&(!Array.isArray(grade.checkedCriteria)||grade.rubricVersion!==rubric?.version);
   root.replaceChildren();
   $('rubricLegacy').hidden=!legacy;
-  $('rubricLegacy').textContent=legacy?'Ранее сохранено '+grade.practicalScore+' / 70 без чек-листа. Отметьте критерии заново; прежняя оценка сохранится до нажатия «Сохранить».':'';
+  $('rubricLegacy').textContent=legacy?'Ранее сохранено '+grade.practicalScore+' / 70 по прежней схеме. Отметьте критерии заново; прежняя оценка сохранится до нажатия «Сохранить».':'';
   $('rubricUnavailable').hidden=!!rubric;
   if(!rubric){refresh();return;}
   if(grade?.rubricVersion===rubric.version&&Array.isArray(grade.checkedCriteria)){
@@ -37,7 +37,7 @@ export function createRubricEditor({onChange}){
    for(const item of group.items){
     const label=document.createElement('label');label.className='rubric-item';
     const input=document.createElement('input');input.type='checkbox';input.value=item.id;input.dataset.points=item.points;
-    const text=document.createElement('span');text.textContent=item.label;
+    const text=document.createElement('span');text.textContent=item.id.slice(1)+'. '+item.label;
     const weight=document.createElement('strong');weight.textContent='+'+item.points;
     input.onchange=()=>{if(input.checked)selected.add(item.id);else selected.delete(item.id);refresh()};label.append(input,text,weight);body.append(label);
    }
