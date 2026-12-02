@@ -1,34 +1,57 @@
 rules_version = '2';
 service cloud.firestore {
- match /databases/{database}/documents {
- function teacher(){return request.auth!=null && request.auth.uid=='REPLACE_WITH_TEACHER_UID';}
- function student(){return request.auth!=null && request.auth.token.firebase.sign_in_provider=='anonymous';}
- function valid(id){let d=request.resource.data;return d.keys().hasAll(['attemptId','uid','testId','name','group','score','durationSec','away','completedAt'])&&d.keys().hasOnly(['attemptId','uid','testId','name','group','score','durationSec','away','completedAt'])&&d.uid==request.auth.uid&&d.attemptId==id&&id.matches('^[a-f0-9-]{36}$')&&d.testId in ['121-1','121-2','121-3','121-4','122-1','122-2']&&d.name is string&&d.name.size()>=2&&d.name.size()<=100&&d.group is string&&d.group.size()>=1&&d.group.size()<=40&&d.score is int&&d.score>=0&&d.score<=30&&d.durationSec is int&&d.durationSec>=0&&d.durationSec<=604800&&d.away is int&&d.away>=0&&d.away<=100000&&d.completedAt==request.time;}
-    // Practical assessment: teacher only; student test results remain immutable.
+  match /databases/{database}/documents {
+    function teacher() {
+      return request.auth != null && request.auth.uid == 'REPLACE_WITH_TEACHER_UID';
+    }
+    function student() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function validIdentity(d) {
+      return d.name is string && d.name.size() >= 2 && d.name.size() <= 100
+        && d.group is string && d.group.size() >= 1 && d.group.size() <= 40;
+    }
+    function validTestId(id) {
+      return id in ['121-1','121-2','121-3','121-4','122-1','122-2'];
+    }
+    function validScore(s) { return s is int && s >= 0 && s <= 30; }
+    function valid(id) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['attemptId','uid','testId','name','group','score','durationSec','away','completedAt'])
+        && d.keys().hasOnly(['attemptId','uid','testId','name','group','score','durationSec','away','completedAt'])
+        && d.uid == request.auth.uid && d.attemptId == id
+        && id.matches('^[a-f0-9-]{36}$') && validTestId(d.testId)
+        && validIdentity(d) && validScore(d.score)
+        && d.durationSec is int && d.durationSec >= 0 && d.durationSec <= 604800
+        && d.away is int && d.away >= 0 && d.away <= 100000
+        && d.completedAt == request.time;
+    }
+    match /results/{id} {
+      allow create: if student() && valid(id);
+      allow get: if teacher() || (student() && resource.data.uid == request.auth.uid);
+      allow list: if teacher();
+      allow update: if teacher()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','group','score'])
+        && validIdentity(request.resource.data) && validScore(request.resource.data.score);
+      allow delete: if teacher();
+    }
     match /practicalGrades/{id} {
       allow read: if teacher();
       allow create, update: if teacher() && validPractical();
-      allow delete: if false;
-
+      allow delete: if teacher();
       function validPractical() {
         let d = request.resource.data;
         return d.keys().hasAll(['name','group','testId','selectedAttemptId','practicalScore','comment','updatedAt'])
           && d.keys().hasOnly(['name','group','testId','selectedAttemptId','practicalScore','comment','updatedAt'])
-          && d.name is string && d.name.size() >= 2 && d.name.size() <= 100
-          && d.group is string && d.group.size() >= 1 && d.group.size() <= 40
-          && d.testId in ['121-1','121-2','121-3','121-4','122-1','122-2']
-          && d.selectedAttemptId is string && d.selectedAttemptId.matches('^[a-f0-9-]{36}{allow create: if student()&&valid(id);allow get: if teacher()||(student()&&resource.data.uid==request.auth.uid);allow list: if teacher();allow update: if false;allow delete: if teacher();}
- }
-})
+          && validIdentity(d) && validTestId(d.testId)
+          && d.selectedAttemptId is string && d.selectedAttemptId.matches('^[a-f0-9-]{36}$')
           && d.practicalScore is int && d.practicalScore >= 0 && d.practicalScore <= 70
-          && d.comment is string && d.comment.size() <= 500
-          && d.updatedAt == request.time
+          && d.comment is string && d.comment.size() <= 500 && d.updatedAt == request.time
           && exists(/databases/$(database)/documents/results/$(d.selectedAttemptId))
           && get(/databases/$(database)/documents/results/$(d.selectedAttemptId)).data.name == d.name
           && get(/databases/$(database)/documents/results/$(d.selectedAttemptId)).data.group == d.group
           && get(/databases/$(database)/documents/results/$(d.selectedAttemptId)).data.testId == d.testId;
       }
     }
- match /results/{id}{allow create: if student()&&valid(id);allow get: if teacher()||(student()&&resource.data.uid==request.auth.uid);allow list: if teacher();allow update: if false;allow delete: if teacher();}
- }
+  }
 }
