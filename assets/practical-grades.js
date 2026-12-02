@@ -1,4 +1,4 @@
-import {createRubricEditor} from './rubric-editor.js?v=1';
+import {createRubricEditor} from './rubric-editor.js?v=2';
 import {createPager} from './dashboard-ui.js?v=1';
 function groupAttempts(records,visible,normalize){
   const key=r=>JSON.stringify([normalize(r.group),normalize(r.name),r.testId]);
