@@ -9,7 +9,11 @@ export function createRubricEditor({onChange}){
   $('rubricProgress').style.width=(rubric?score()/70*100:0)+'%';
   $('rubricCount').textContent=rubric?'Отмечено '+selected.size+' из '+items().length:'';
   for(const input of root.querySelectorAll('input[type=checkbox]'))input.checked=selected.has(input.value);
-  $('rubricAll').disabled=locked||!rubric||selected.size===items().length;
+  const master=$('rubricMaster'),total=items().length;
+  master.checked=!!rubric&&total>0&&selected.size===total;
+  master.indeterminate=!!rubric&&selected.size>0&&selected.size<total;
+  master.disabled=locked||!rubric||total===0;
+  $('rubricAll').disabled=locked||!rubric||selected.size===total;
   $('rubricNone').disabled=locked||!rubric||selected.size===0;
   onChange();
  }
@@ -35,7 +39,9 @@ export function createRubricEditor({onChange}){
   }
   refresh();
  }
- $('rubricAll').onclick=()=>{if(!locked&&rubric){selected=new Set(items().map(i=>i.id));refresh()}};
- $('rubricNone').onclick=()=>{if(!locked&&rubric){selected.clear();refresh()}};
+ function setAll(value){if(locked||!rubric)return;selected=value?new Set(items().map(i=>i.id)):new Set();refresh()}
+ $('rubricAll').onclick=()=>setAll(true);
+ $('rubricNone').onclick=()=>setAll(false);
+ $('rubricMaster').onchange=()=>setAll($('rubricMaster').checked);
  return {load,score,available:()=>!!rubric,legacy:()=>legacy,selection:()=>({rubricVersion:rubric.version,checkedCriteria:items().filter(i=>selected.has(i.id)).map(i=>i.id)}),lock(value){locked=value;for(const el of root.querySelectorAll('input'))el.disabled=value;refresh()}};
 }
