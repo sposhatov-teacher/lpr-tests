@@ -143,3 +143,25 @@ body.dashboard.authenticated{display:grid;grid-template-columns:208px minmax(0,1
 #rubricCriteria .rubric-item:first-child{border-top:0}
 #rubricCriteria .rubric-item:has(input:checked){background:#f1faf5}
 @media(max-width:600px){#rubricCriteria{padding:2px 8px}#rubricCriteria .rubric-item{font-size:12px;padding:8px 0}}
+
+/* Compact collapsible dashboard controls */
+.dashboard .dashboard-fold{padding:0;overflow:hidden}
+.dashboard .dashboard-fold>summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 17px;cursor:pointer;list-style:none;color:var(--ink);background:white}
+.dashboard .dashboard-fold>summary::-webkit-details-marker{display:none}
+.dashboard .dashboard-fold>summary::marker{content:''}
+.dashboard .dashboard-fold>summary:hover{background:#f4f8fd}
+.dashboard .dashboard-fold>summary:focus-visible{outline-offset:-3px}
+.dashboard .fold-title{font-weight:700;font-size:15px}
+.dashboard .fold-caption{margin-left:auto;color:var(--muted);font-size:12px}
+.dashboard .fold-chevron{width:8px;height:8px;flex:none;border-right:2px solid #2865bc;border-bottom:2px solid #2865bc;transform:rotate(45deg);margin:0 3px 4px 2px;transition:transform .15s ease}
+.dashboard .dashboard-fold[open] .fold-chevron{transform:rotate(225deg);margin-bottom:0}
+.dashboard .dashboard-fold[open]>summary{border-bottom:1px solid var(--line)}
+.dashboard .fold-content{padding:14px 17px}
+.dashboard .fold-content.stats-scroll{padding:12px 14px;background:#f8fafd}
+.dashboard .rubric-bulk{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #d5e4f4;padding-top:9px;margin-top:9px}
+.dashboard .rubric-master{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;cursor:pointer;color:var(--ink)}
+.dashboard .rubric-master input[type=checkbox]{width:19px;height:19px;min-height:19px;padding:0;margin:0;accent-color:#2865bc;flex:none;cursor:pointer}
+.dashboard .rubric-bulk-buttons{display:flex;gap:7px;flex-wrap:wrap}
+.dashboard .rubric-bulk-buttons button{white-space:nowrap}
+@media(max-width:600px){.dashboard .dashboard-fold>summary{padding:11px 12px;gap:8px}.dashboard .fold-content{padding:12px}.dashboard .fold-title{font-size:13px}.dashboard .fold-caption{font-size:11px}.dashboard .rubric-bulk-buttons button{padding:7px 10px!important;font-size:12px!important}.dashboard .rubric-bulk{gap:6px}}
+@media(prefers-reduced-motion:reduce){.dashboard .fold-chevron{transition:none}}
