@@ -1,4 +1,4 @@
-import {createRubricEditor} from './rubric-editor.js?v=3';
+import {createRubricEditor} from './rubric-editor.js?v=4';
 import {createPager} from './dashboard-ui.js?v=1';
 function groupAttempts(records,visible,normalize){
   const key=r=>JSON.stringify([normalize(r.group),normalize(r.name),r.testId]);
@@ -83,7 +83,7 @@ export function setupGradebook({api: getApi,normalize,titles,dateText,safe,onSum
   $('gradeRemove').onclick=async()=>{
     if(!editing?.grade||!ready||writing||!confirm('Удалить практическую оценку? Результаты всех тестов останутся. Итоговая оценка будет снята.'))return;
     const api=getApi(),current=editing;
-    writing=true;$('gradeCancel').disabled=true;$('gradeRemove').disabled=true;preview();$('gradeMessage').textContent='Удаление на сервере…';
+    writing=true;rubricEditor.lock(true);$('gradeAttempt').disabled=true;$('gradeComment').disabled=true;$('gradeCancel').disabled=true;$('gradeRemove').disabled=true;preview();$('gradeMessage').textContent='Удаление на сервере…';
     try{
       await api.db.runTransaction(api.d,async tx=>{
         const ref=api.db.doc(api.d,'practicalGrades',keyId(current.key)),snap=await tx.get(ref);
