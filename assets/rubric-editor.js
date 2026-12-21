@@ -1,4 +1,4 @@
-import {rubrics} from './practical-rubrics.js?v=2';
+import {rubrics} from './practical-rubrics.js?v=3';
 export function createRubricEditor({onChange}){
  const $=id=>document.getElementById(id), root=$('rubricCriteria');
  let rubric=null,selected=new Set(),legacy=false,locked=false;
