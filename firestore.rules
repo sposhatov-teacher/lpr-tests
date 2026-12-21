@@ -21,11 +21,10 @@ service cloud.firestore {
     function valid(id) {
       let d = request.resource.data;
       return d.keys().hasAll(['attemptId','uid','testId','name','group','score','durationSec','away','completedAt'])
-        && d.keys().hasOnly(['attemptId','uid','testId','name','group','score','durationSec','away','completedAt','mode'])
+        && d.keys().hasOnly(['attemptId','uid','testId','name','group','score','durationSec','away','completedAt'])
         && d.uid == request.auth.uid && d.attemptId == id
         && id.matches('^[a-f0-9-]{36}$')
         && (validTestId(d.testId) || theoryTest(d.testId))
-        && ((!('mode' in d) && !(d.testId in ['122-1','122-2','122-t1','123-1','123-2','123-t1'])) || ('mode' in d && d.mode in ['Классная','Домашняя']))
         && validIdentity(d) && validScore(d.score, d.testId)
         && d.durationSec is int && d.durationSec >= 0 && d.durationSec <= 604800
         && d.away is int && d.away >= 0 && d.away <= 100000
