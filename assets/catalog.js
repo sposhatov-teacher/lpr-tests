@@ -118,6 +118,66 @@ export const tests=[
     "url": "tests/123-2.html",
     "maxScore": 30,
     "questionCount": 30
+  },
+  {
+    "id": "131-t1",
+    "topic": "1.3.1",
+    "kind": "theory",
+    "lesson": 1,
+    "title": "Маркированные списки: назначение и структура HTML",
+    "url": "tests/131-t1.html",
+    "maxScore": 100,
+    "questionCount": 18
+  },
+  {
+    "id": "131-t2",
+    "topic": "1.3.1",
+    "kind": "theory",
+    "lesson": 2,
+    "title": "Нумерованные списки: порядок, проверка и интеграция",
+    "url": "tests/131-t2.html",
+    "maxScore": 100,
+    "questionCount": 18
+  },
+  {
+    "id": "131-1",
+    "topic": "1.3.1",
+    "kind": "lpr",
+    "lpr": 1,
+    "title": "Маркированные списки в материале Joomla и HTML-файле",
+    "url": "tests/131-1.html",
+    "maxScore": 30,
+    "questionCount": 30
+  },
+  {
+    "id": "131-2",
+    "topic": "1.3.1",
+    "kind": "lpr",
+    "lpr": 2,
+    "title": "Нумерованные списки и пошаговые алгоритмы",
+    "url": "tests/131-2.html",
+    "maxScore": 30,
+    "questionCount": 30
+  },
+  {
+    "id": "131-3",
+    "topic": "1.3.1",
+    "kind": "lpr",
+    "lpr": 3,
+    "title": "Комбинирование ul и ol в учебной памятке",
+    "url": "tests/131-3.html",
+    "maxScore": 30,
+    "questionCount": 30
+  },
+  {
+    "id": "131-4",
+    "topic": "1.3.1",
+    "kind": "lpr",
+    "lpr": 4,
+    "title": "Аудит HTML-списков и интеграция страниц в сайт",
+    "url": "tests/131-4.html",
+    "maxScore": 30,
+    "questionCount": 30
   }
 ];
 export const testLabel=t=>t.topic+' · '+(t.kind==='theory'?'Теория №'+t.lesson:'ЛПР №'+t.lpr)+' — '+t.title;
