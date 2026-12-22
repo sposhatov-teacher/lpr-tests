@@ -12,9 +12,9 @@ service cloud.firestore {
         && d.group is string && d.group.size() >= 1 && d.group.size() <= 40;
     }
     function validTestId(id) {
-      return id in ['121-1','121-2','121-3','121-4','122-1','122-2','123-1','123-2'];
+      return id in ['121-1','121-2','121-3','121-4','122-1','122-2','123-1','123-2','131-1','131-2','131-3','131-4'];
     }
-    function theoryTest(id) { return id in ['121-t1','121-t2','122-t1','123-t1']; }
+    function theoryTest(id) { return id in ['121-t1','121-t2','122-t1','123-t1','131-t1','131-t2']; }
     function validScore(s, id) {
       return s is int && s >= 0 && ((theoryTest(id) && s <= 100) || (!theoryTest(id) && s <= 30));
     }
@@ -110,6 +110,13 @@ service cloud.firestore {
           + s.intersection(['c11'].toSet()).size() * 6
           + s.intersection(['c06','c09'].toSet()).size() * 8);
     }
+    function rubric131(s, score) {
+      return s.hasOnly(['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11', 'c12'])
+        && score == (s.intersection(['c01'].toSet()).size() * 4
+          + s.intersection(['c02', 'c09', 'c11'].toSet()).size() * 5
+          + s.intersection(['c03', 'c05', 'c08', 'c10', 'c12'].toSet()).size() * 6
+          + s.intersection(['c04', 'c06', 'c07'].toSet()).size() * 7);
+    }
     function validRubric(d) {
       let s = d.checkedCriteria.toSet();
       return d.rubricVersion is int && d.rubricVersion == 2
@@ -122,7 +129,8 @@ service cloud.firestore {
           || (d.testId == '122-1' && rubric1221(s, d.practicalScore))
           || (d.testId == '122-2' && rubric1222(s, d.practicalScore))
           || (d.testId == '123-1' && rubric1231(s, d.practicalScore))
-          || (d.testId == '123-2' && rubric1232(s, d.practicalScore)));
+          || (d.testId == '123-2' && rubric1232(s, d.practicalScore))
+          || (d.testId in ['131-1','131-2','131-3','131-4'] && rubric131(s, d.practicalScore)));
     }
     match /practicalGrades/{id} {
       allow read: if teacher();
