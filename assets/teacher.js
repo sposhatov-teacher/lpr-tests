@@ -1,6 +1,6 @@
 import {connect} from './firebase.js';
-import {tests,testLabel,maxScoreFor,isTheory} from './catalog.js?v=4';
-import {setupGradebook} from './practical-grades.js?v=8';
+import {tests,testLabel,maxScoreFor,isTheory} from './catalog.js?v=5';
+import {setupGradebook} from './practical-grades.js?v=9';
 import {createPager,setupNavigation,renderAnalytics,renderGradeAnalytics} from './dashboard-ui.js?v=2';
 import {setupAttemptActions} from './attempt-actions.js?v=3';
 const $=id=>document.getElementById(id), msg=s=>$('notice').textContent=s;
